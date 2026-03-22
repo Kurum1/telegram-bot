@@ -6,6 +6,7 @@
 interface Env {
   ENV_BOT_SECRET?: string;
   ENV_BOT_TOKEN?: string;
+  ENV_CHAT_ID?: string;
 }
 
 const API_BASE = "https://api.telegram.org";
@@ -51,9 +52,16 @@ export default {
       });
     }
 
+    if (!env.ENV_CHAT_ID) {
+      return new Response(JSON.stringify({ error: "ENV_CHAT_ID not configured" }), {
+        status: 500,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+
     try {
-      const { chatId, message } = await request.json() as { chatId: string; message: string };
-      const res = await sendMessage(env.ENV_BOT_TOKEN, chatId, message);
+      const { message } = await request.json() as { message: string };
+      const res = await sendMessage(env.ENV_BOT_TOKEN, env.ENV_CHAT_ID, message);
 
       if (!res.ok) {
         const error = await res.text();
